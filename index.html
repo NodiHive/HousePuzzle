@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aintree Decision Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision tool for a high-stakes refinance, calm and exact
+   IDEA a lender's closing checklist crossed with a route map: each gate is a fact to establish; working assumptions hold the path until facts confirm it
+   PICTURE the equity stack after the loans are current, plus where CV3's $742,500 goes and what the spring sale leaves
+   COLOUR sky #4fb3e8 band, white ground, ink #10223a, orange #ff7a1a for action, red for blockers
+   TYPE Outfit 600 display + Inter text
+   LAYOUT laptop: sky band with status + equity stack; money band with closing waterfall and sale table; gates beside sticky asks/assets. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--sky:light-dark(#4fb3e8,#1d5f86);--skyp:light-dark(#e6f4fc,#12273a);--org:#ff7a1a;--red:light-dark(#d93a2b,#ff6b5c);--mut:light-dark(#4c5f75,#9fb2c6);--line:light-dark(#d3dde7,#24384d);--card:light-dark(#ffffff,#102033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:600;text-wrap:balance}
+h2{font-size:24px;font-weight:600;margin-bottom:12px}
+h3{font-size:18px;font-weight:600}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:light-dark(#10223a,#f2f7fb)}
+.top .wrap,.money .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lede{font-size:17px;margin:12px 0 18px;max-width:58ch}
+.status{display:grid;gap:8px}
+.st{background:light-dark(rgba(255,255,255,.84),rgba(8,20,34,.55));border-radius:10px;padding:10px 14px;display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.st b{font-family:Outfit,sans-serif;font-weight:600;min-width:7.5em}
+.st em{font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--skyp);color:var(--ink);white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.t-ok{background:#2a8fd0}.t-warn{background:var(--org)}.t-bad{background:var(--red)}.t-unk{background:#8fa3b8}
+.card{background:light-dark(#fff,#0f2236);color:var(--ink);border-radius:14px;padding:18px}
+.money .card{border:1px solid var(--line)}
+.bar{display:flex;height:60px;border-radius:8px;overflow:hidden;margin:14px 0 8px;border:1px solid var(--line)}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.legend span{white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:14px 0}
+.big div{border-top:2px solid var(--ink);padding-top:6px}
+.big strong{display:block;font-family:Outfit,sans-serif;font-size:clamp(24px,3vw,30px);font-weight:600;white-space:nowrap}
+.big small{font-size:13px;color:var(--mut)}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+label{font-size:13px;color:var(--mut);display:block}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.wf{display:grid;gap:6px;margin:12px 0}
+.wf .r{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.wf .t{height:18px;background:var(--skyp);border-radius:4px;overflow:hidden}
+.wf .t i{display:block;height:100%}
+.wf .v{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.wf .r.tot{border-top:2px solid var(--ink);padding-top:6px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13px}
+.scroll{overflow-x:auto}
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.phase{margin-bottom:34px}
+.phase>p{color:var(--mut);margin:-4px 0 14px}
+.gate{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--card)}
+.gate.done{border-left:5px solid var(--sky)}
+.gate.assumed{border-left:5px dashed var(--org)}
+.gate.moot{opacity:.5}
+.gate .who{font-size:13px;color:var(--mut);margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.opt:hover{border-color:var(--ink)}
+.opt.lk{border:2px dashed var(--org)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.res{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--skyp)}
+.res.warn{background:light-dark(#fff1e6,#2e1d10)}
+.res.bad{background:light-dark(#fde9e7,#331513)}
+.res p{margin:0 0 6px}
+.res ul{margin:4px 0 0;padding-left:20px}
+.ev{font-size:14px;margin:10px 0 0;color:var(--mut)}
+.ev b{color:var(--ink)}
+.conf{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:6px;white-space:nowrap;background:var(--skyp);color:var(--ink)}
+aside{position:sticky;top:16px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--card)}
+.panel ul{list-style:none;padding:0;margin:0}
+.panel li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.panel li:first-child{border-top:0}
+.panel li small{display:block;color:var(--mut);font-size:13px}
+.grp{font-family:Outfit,sans-serif;font-weight:600;margin:12px 0 2px}
+.tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:6px;white-space:nowrap}
+.tag.now{background:var(--org);color:#10223a}.tag.if{background:var(--skyp);color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+@media(max-width:900px){.top .wrap,.main .wrap,.money .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:600px){.wf .r{grid-template-columns:minmax(0,1fr) auto}.wf .t{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){.bar div,.wf .t i{transition:width .35s ease}}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Aintree: the most probable path, and what would change it</h1>
+   <p class="lede">Each gate starts on our working assumption (dashed orange), based on the documents so far. Click an answer once it's confirmed; the plan, the open questions and the documents to build update with it.</p>
+   <div class="status" id="status"></div>
+  </div>
+  <div class="card" aria-label="Equity stack after reinstatement">
+   <h3>The bridge investor's protection once both loans are current</h3>
+   <div class="bar" id="bar"></div>
+   <div class="legend" id="legend"></div>
+   <div class="big" id="big"></div>
+   <div class="inputs" id="inputs"></div>
+   <p class="note">Payoffs: October quotes rolled forward to early December (Wintrust about $395K, Huntington about $111K). Reinstatement: estimated from those quotes; replace with the actual letters. Value: the appraiser's low as-is figure; CV3's 75% base LTV implies $990K.</p>
+  </div>
+ </div>
+</section>
+<section class="band money">
+ <div class="wrap">
+  <div class="card">
+   <h3>Where CV3's $742,500 goes at closing</h3>
+   <div class="wf" id="wf"></div>
+   <div class="inputs" id="inputs2"></div>
+   <p class="note">Assumes cash-out is allowed and the $90K rehab money sits inside the $742,500 (Maureen's understanding). Fees: 1.5% lender plus 2.5% broker points, as in October, plus about $10K of other costs. Cash goes to Prism Arc and must be used for business purposes.</p>
+  </div>
+  <div class="card">
+   <h3>What the spring sale leaves</h3>
+   <div class="scroll"><table id="sale"></table></div>
+   <p class="note">After 6% selling costs, repaying CV3's $742,500, interest-only at 11.625% for the months entered, and Doug's $15,000. Before any rehab investor's return. Verified comps support about $1.09–1.3M after rehab; the most recent closed sale was $293 per sq ft.</p>
+  </div>
+ </div>
+</section>
+<section class="band main">
+ <div class="wrap">
+  <div id="gates"></div>
+  <aside>
+   <div class="panel"><h2>Questions still open</h2><div id="asks"></div><div class="btns"><button class="btn pri" id="copy">Copy question list</button><button class="btn" id="reset">Reset answers</button></div><p class="note" id="copied" aria-live="polite"></p></div>
+   <div class="panel"><h2>Assets to build</h2><div id="assets"></div></div>
+  </aside>
+ </div>
+</section>
+<script>
+{
+const A={
+ cv3w:{t:"CV3's conditions, in writing",d:"Only remaining condition, same amount, rate and points, proof required, days to close.",g:"Lender"},
+ stmt:{t:"Current estimated settlement statement, loan 2600012872",d:"Shows cash to borrower, where the $90K rehab sits, fees, and whether it's interest-only.",g:"Lender"},
+ quotes:{t:"Fresh reinstatement quotes, both firms",d:"Good-through dates, payment instructions, legal fees itemized. Huntington's firm takes only mailed certified or cashier's checks.",g:"Lender"},
+ cushion:{t:"Equity cushion one-pager",d:"Appraisal, CV3's 75% LTV figure, verified comps, written as-is offers, lien list.",g:"Investor"},
+ tsA:{t:"Bridge term sheet, recorded version",d:"Amount, flat fee, maturity at the earliest of CV3 closing, any sale or 60 days, one paid extension.",g:"Investor"},
+ tsB:{t:"Bridge term sheet, unrecorded version",d:"Mortgage held in escrow by the investor's attorney, higher fee, success fee at the spring sale.",g:"Investor"},
+ note:{t:"Promissory note and mortgage",d:"Attorney-drafted; both owners sign; recorded with the DuPage County Recorder, or held in escrow.",g:"Legal"},
+ guar:{t:"Maureen's personal guarantee",d:"Her credit carries none of the mortgage defaults.",g:"Legal"},
+ rel:{t:"Payoff letter and pre-signed release",d:"Held by the closing agent so the lien clears when the wire lands.",g:"Legal"},
+ esc:{t:"Escrow instructions",d:"Escrow agent receives the investor's funds, pays both firms, collects the payoff at closing.",g:"Legal"},
+ exits:{t:"Exit memo",d:"Exit one: CV3 or the backup lenders, now that the loans are current. Exit two: sale by a fixed date, investor paid first.",g:"Investor"},
+ sale:{t:"Written sale commitment",d:"If the bridge isn't repaid by the extended date, you list and sell and repay from proceeds.",g:"Legal"},
+ lenders:{t:"Backup lender file",d:"Same package for the 3–4 lenders you spoke to before, marked as current loans.",g:"Lender"},
+ offers:{t:"2–3 written as-is cash offers",d:"They set the floor for the fallback and back up the cushion one-pager.",g:"Investor"},
+ mca:{t:"MCA schedule",d:"Each funder: balance, daily or weekly debit, remaining term, UCC filings, default terms.",g:"Business"},
+ mcaatty:{t:"MCA-defense attorney engaged",d:"Makes lump-sum settlement offers once the cash is in hand.",g:"Business"},
+ cash:{t:"ACV 13-week cash-flow model",d:"DVRS reimbursement timing, fee-for-service income, MCA debits, payroll.",g:"Business"},
+ ucc:{t:"UCC lien search on ACV",d:"Shows whether MCA funders have claims on the DVRS receivables.",g:"Business"},
+ move:{t:"Prism Arc to ACV transfer document",d:"Written loan or distribution-and-contribution, chosen by the accountant or attorney.",g:"Business"},
+ doug:{t:"Consistency check against Doug's Nov 9 agreement",d:"Any new investor terms must not contradict it.",g:"Legal"},
+ dismiss:{t:"Dismissal orders for both foreclosure cases",d:"Ask the foreclosure firms to dismiss once the loans are current.",g:"Lender"},
+ success:{t:"Success-fee clause",d:"Contract right to a fee or share of net proceeds at sale, paid by closing instruction; no LLC membership.",g:"Legal"},
+ rehab:{t:"Rehab scope: $90K versus $219.8K",d:"Which items actually raise the sale price, and which the $90K can cover alone.",g:"Investor"}
+};
+const G=[
+{ph:"Phase one: the CV3 loan",pd:"Whether CV3 is a firm path, and how much reaches you.",gates:[
+ {id:"type",q:"Does cash reach Prism Arc at closing, and is the $90K rehab inside the $742,500?",who:"Chris; the portal labels it BridgeReno-Entity-RateTermRefi",ask:"Chris",askq:"For loan 2600012872 ($742,500 base): is cash to the borrower allowed, is the $90K rehab holdback inside the base, is it interest-only, and can you send a current estimated settlement statement?",lk:"cash",cf:"Moderate",ev:"Payoffs, fees and $90K of rehab leave about $95–105K inside $742,500, a gap a no-cash loan wouldn't leave. Maureen describes money set aside for business use, which matches the business-purpose certification private lenders require.",o:[
+  {k:"cash",l:"Cash allowed; $90K rehab inside",tone:"ok",r:"About $95–105K reaches Prism Arc after the bridge, payoffs, fees and rehab (see the closing panel). It must go to business uses: MCA settlements and ACV working capital.",n:[],a:["move"]},
+  {k:"top",l:"Cash allowed; rehab on top",tone:"ok",r:"Better than assumed: cash rises by about the rehab amount. Confirm the total loan and that fees are charged only on what's drawn.",n:[],a:["move"]},
+  {k:"rt",l:"Rate-and-term: cash capped",tone:"bad",r:"The loan stops the foreclosures and funds rehab but leaves little or no cash, so it doesn't save the business. Ask what cash-out would require, even at a lower amount, and re-weigh against an as-is sale.",n:["Ask whether cash-out means a lower LTV cap, such as 70%."],a:["offers"]}]},
+ {id:"size",q:"Was $742,500 set as 75% of value, or built from your needs?",who:"Chris",ask:"Chris",askq:"Is $742,500 simply 75% of a $990,000 valuation, so it won't change if the payoffs drop?",lk:"cap",cf:"Strong",ev:"$742,500 is exactly 75.00% of $990,000, and the portal shows a 75.00% base LTV. October's base (about $772,700) was about 75% of about $1.03M.",o:[
+  {k:"cap",l:"75% of value (the cap)",tone:"ok",r:"Bringing the loans current doesn't shrink the loan. A recorded bridge takes the arrears' place in the payoffs, so cash to you stays about the same.",n:[],a:[]},
+  {k:"needs",l:"Built from payoffs plus needs",tone:"warn",r:"CV3 may recalculate lower when payoffs drop. A recorded bridge keeps total payoffs steady; an unrecorded one would be repaid from your own cash.",n:["Ask whether the amount holds with a recorded bridge among the payoffs."],a:[]}]},
+ {id:"trig",q:"What triggered the switch back to conditional approval?",who:"Chris, from CV3",ask:"Chris",askq:"What exactly triggered the switch back to conditional on 11/25: the foreclosures on title, a credit item, or a general capital-markets pause?",lk:"title",cf:"Moderate",ev:"Chris attributed it to CV3's capital markets team, and the condition targets the foreclosure status specifically, legal costs included. A loan that takes a property out of foreclosure is a 'bailout' category many note buyers avoid.",o:[
+  {k:"title",l:"Foreclosures on title (bailout category)",tone:"ok",r:"Bringing both loans current removes the problem, possibly with the cases dismissed as well.",n:["Confirm whether CV3 needs dismissals or only letters saying the loans are current."],a:["dismiss"]},
+  {k:"mkt",l:"General capital-markets pause",tone:"warn",r:"It may lift, but don't wait for it. Ask for a re-review if markets hold, and bring the loans current at the same time.",n:[],a:["lenders"]},
+  {k:"none",l:"No clear answer",tone:"bad",r:"Treat CV3 as a maybe and bring the backup lenders in now.",n:[],a:["lenders"]}]},
+ {id:"conf",q:"Will CV3 confirm in writing that bringing the loans current is the only remaining condition, on the same terms?",who:"Chris, in writing",ask:"Chris",askq:"Can CV3 confirm in writing that proof both loans are current is the only remaining condition, with the amount, rate, points and lock unchanged, and how many business days after proof they'll close?",lk:"verbal",cf:"Moderate",ev:"Only condition left after the tax lien release, the LLC agreements and Doug's signature were accepted. So far it has been relayed by Chris, not written by CV3.",o:[
+  {k:"yes",l:"Yes, in writing",tone:"ok",r:"The bridge has a defined exit: a single-condition takeout, with a sale as backup.",n:[],a:["tsA"]},
+  {k:"verbal",l:"Only verbally, so far",tone:"warn",r:"Don't fund until it's written. If the investor goes ahead anyway, price the extra risk into the fee.",n:["Ask Chris to forward CV3's email or a screenshot of the condition."],a:[]},
+  {k:"no",l:"No, or new conditions",tone:"bad",r:"CV3 becomes a maybe. The pitch rests on the backup lenders and the sale, so the cushion figures carry the weight.",n:[],a:["lenders","offers"]}]},
+ {id:"lien",q:"Will CV3 accept a disclosed, recorded bridge lien that they pay off at closing?",who:"Chris",ask:"Chris",askq:"Will CV3 accept a disclosed, recorded private bridge mortgage, used only to bring the loans current, paid off at closing with the others, without treating that payoff as cash-out?",lk:"yes",cf:"Moderate",ev:"Paying off recorded liens is routine at closing. The risk is that a rate-and-term program treats paying off a brand-new lien as cash-out.",o:[
+  {k:"yes",l:"Yes",tone:"ok",r:"Use the recorded version: the strongest security, a clean source-of-funds trail, and total payoffs stay steady.",n:[],a:["tsA","note","rel","esc"]},
+  {k:"no",l:"No",tone:"warn",r:"Use the unrecorded version: mortgage signed and held in escrow by the investor's attorney, irrevocable payoff instructions, a higher fee and a success fee at the spring sale.",n:[],a:["tsB","note","success","esc"]}]},
+ {id:"proof",q:"What proof does CV3 need that the loans are current?",who:"Chris",ask:"Chris",askq:"What proof does CV3 need: servicer letters saying the loans are current, updated payoff statements, or dismissal of both foreclosure cases?",lk:"letters",cf:"Weak",ev:"Unknown. Letters are the usual standard; dismissal takes court time.",o:[
+  {k:"letters",l:"Servicer letters and payoffs",tone:"ok",r:"About one to two weeks from funding to proof. A 60-day bridge term is enough.",n:[],a:[]},
+  {k:"dismiss",l:"Dismissal of both cases",tone:"warn",r:"Court timing adds weeks. Set the bridge at 90 days with an extension.",n:["Ask both firms how fast they file dismissals."],a:["dismiss"]}]}
+]},
+{ph:"Phase two: bringing the loans current",pd:"The size of the ask, and whether it's possible at all.",gates:[
+ {id:"rein",q:"Will both servicers accept reinstatement, and for how much?",who:"Wintrust's and Huntington's foreclosure firms",ask:"Foreclosure firms",askq:"Will you accept reinstatement? Please send a quote good through a specific date with payment instructions and itemized legal fees.",lk:"yes",cf:"Moderate",ev:"You have reinstatement letters. Estimated total $60–70K: Wintrust about $40–48K (about 12 missed payments, $17,156 of advanced taxes and insurance, fees, less $3,506 unapplied) and Huntington about $18–22K (unpaid interest, late fees, $4,490+ of foreclosure costs).",o:[
+  {k:"yes",l:"Yes, with fresh quotes",tone:"ok",r:"The bridge amount is known: the quotes plus one or two monthly payments plus the fee.",n:[],a:["quotes"]},
+  {k:"late",l:"Past 90 days, but they'll accept",tone:"warn",r:"Reinstatement is now at their discretion, not a right. Get acceptance in writing before money moves.",n:[],a:["quotes"]},
+  {k:"no",l:"One or both refuse",tone:"bad",r:"No bridge of this kind is possible. The paths left are a lender that pays off a property in foreclosure, or a sale.",n:["Ask Chris which lenders fund foreclosure bailouts."],a:["offers","lenders"]}]},
+ {id:"pay",q:"Can you make the January and February payments if CV3 slips?",who:"You and Maureen",ask:"You and Maureen",askq:"If CV3 slips past January 1, where do the monthly payments on both loans come from?",lk:"no",cf:"Moderate",ev:"Current cash is tight, so the working plan puts two months of payments (about $8K, est.) inside the bridge.",o:[
+  {k:"yes",l:"Yes, from income",tone:"ok",r:"Keep the bridge to the reinstatement amount plus a small buffer.",n:[],a:[]},
+  {k:"no",l:"Only if the bridge covers them",tone:"warn",r:"Keep the payment buffer in the bridge. As I understand the statute, Illinois doesn't allow a second reinstatement within five years, so falling behind again would leave no cure.",n:["Confirm the five-year rule with the attorney."],a:[]}]}
+]},
+{ph:"Phase three: the bridge investor",pd:"Matching the structure to what this person cares about.",gates:[
+ {id:"inv",q:"What will matter most to the investor you approach?",who:"Your read of them, then their own words",ask:"Investor",askq:"What matters most to you: safety of the principal, a fixed return, or upside?",lk:"safe",cf:"Moderate",ev:"A short, escrow-to-escrow loan repaid at a defined closing appeals most to someone who wants safety and a fixed return.",o:[
+  {k:"safe",l:"Safety of principal",tone:"ok",r:"Lead with the break-even sale price and the cushion, then the recorded lien, Maureen's guarantee and the sale commitment.",n:[],a:["cushion","guar","sale"]},
+  {k:"up",l:"Upside",tone:"ok",r:"Add a success fee at the spring sale as a contract right, not LLC membership, so CV3's approval and Doug's agreement stay untouched. Or offer them first chance at the rehab capital after closing.",n:[],a:["success","doug","rehab"]},
+  {k:"both",l:"Both",tone:"ok",r:"A fixed return at the CV3 closing plus a modest success fee at sale, with the full set of protections.",n:[],a:["cushion","guar","sale","success","doug"]}]},
+ {id:"atty",q:"Is an Illinois real estate attorney lined up to draft and to act as escrow agent?",who:"You",ask:"Attorney",askq:"Can you draft a private bridge note, mortgage and guarantee this week, act as escrow agent, and confirm the lawful fee, licensing and the five-year reinstatement rule?",lk:"no",cf:"Strong",ev:"Not yet engaged.",o:[
+  {k:"yes",l:"Yes",tone:"ok",r:"Send them the term sheet the day the investor agrees.",n:[],a:[]},
+  {k:"no",l:"Not yet",tone:"warn",r:"Line one up before the investor conversation, so you can say who drafts, who holds the money and how fast.",n:[],a:[]}]}
+]},
+{ph:"Phase four: the business",pd:"What the cash at closing has to accomplish.",gates:[
+ {id:"mcas",q:"How long can ACV keep up the MCA debits?",who:"You and Maureen",ask:"You and Maureen",askq:"How many weeks can ACV keep up the current MCA debits without missing payroll?",lk:"tight",cf:"Weak",ev:"You described the timing as nearly immediate, so the working assumption is two to six weeks.",o:[
+  {k:"ok",l:"Six weeks or more",tone:"ok",r:"Keep paying. Settle with lump-sum offers once the CV3 cash arrives.",n:[],a:["mca","mcaatty","cash"]},
+  {k:"tight",l:"Two to six weeks",tone:"warn",r:"Engage an MCA-defense attorney now. Don't stop paying on your own; let counsel ask for a pause backed by the pending closing. About $100K of cash may not settle everything, so know the balances.",n:[],a:["mca","mcaatty","cash"]},
+  {k:"default",l:"Already missed, or frozen",tone:"bad",r:"Get counsel today. This is the most urgent risk to your income, more than the house.",n:[],a:["mca","mcaatty","cash"]}]},
+ {id:"ucc",q:"Do MCA funders hold UCC liens on ACV's receivables?",who:"UCC search with the Secretary of State",ask:"UCC search",askq:"Which funders have UCC filings against ACV, and do they cover receivables, including DVRS reimbursements?",lk:"yes",cf:"Moderate",ev:"MCA funders routinely file UCC liens on the receivables they buy.",o:[
+  {k:"yes",l:"Yes",tone:"warn",r:"Financing against the DVRS receivables is blocked until each is paid and released. Ask for UCC-3 terminations in every settlement.",n:[],a:["ucc"]},
+  {k:"no",l:"No",tone:"ok",r:"DVRS receivables financing is available once you need working capital.",n:[],a:["ucc"]}]},
+ {id:"own",q:"Do you own 20% or more of ACV?",who:"You and Maureen",ask:"You and Maureen",askq:"What are the ownership percentages of ACV?",o:[
+  {k:"yes",l:"Yes",tone:"warn",r:"You'd guarantee an SBA loan, so your mortgage history counts. Plan the SBA loan for later in 2027, after the MCAs are paid off; SBA won't refinance active MCAs.",n:[],a:[]},
+  {k:"no",l:"No",tone:"ok",r:"Maureen's clean credit carries an SBA application, which can follow soon after the MCAs are paid off.",n:[],a:[]}]}
+]},
+{ph:"Phase five: the floor",pd:"The fallback protects the investor and your equity.",gates:[
+ {id:"floor",q:"Do you have written as-is offers and a fallback date?",who:"You, with an agent or cash buyers",ask:"Agent or cash buyers",askq:"What would you pay as-is, closing in 30 days?",lk:"no",cf:"Strong",ev:"Not yet gathered.",o:[
+  {k:"yes",l:"Yes, both",tone:"ok",r:"The floor is documented, which is what makes the bridge safe in the worst case.",n:[],a:["offers","exits"]},
+  {k:"no",l:"Not yet",tone:"warn",r:"Get two or three written offers this week and pick the date: if no refinance has closed by then, you sell.",n:[],a:["offers","exits"]}]}
+]}];
+const always=["cv3w","stmt","quotes","cushion","exits","guar","esc"];
+let S={};try{S=JSON.parse(localStorage.getItem("aintreeMap2")||"{}")}catch(e){S={}}
+let V={val:775000,pay:507000,rein:65000,buf:8000,fee:4500,loan:742500,rehab:90000,other:10000,months:6};
+try{Object.assign(V,JSON.parse(localStorage.getItem("aintreeNums2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("aintreeMap2",JSON.stringify(S));localStorage.setItem("aintreeNums2",JSON.stringify(V))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const usd=n=>(n<0?"–$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const k$=n=>"$"+Math.round(n/1000)+"K";
+const all=G.flatMap(p=>p.gates);
+const eff=g=>S[g.id]||g.lk;
+const pick=id=>{const g=all.find(x=>x.id===id);const k=g&&eff(g);return g&&g.o.find(o=>o.k===k)};
+const isConf=id=>!!S[id];
+const IN=[["val","As-is value"],["pay","Payoffs today, both loans"],["rein","Reinstatement, both"],["buf","Payment buffer"],["fee","Bridge fee"]];
+const IN2=[["loan","CV3 loan"],["rehab","Rehab inside the loan"],["other","Other closing costs"],["months","Months to spring sale"]];
+const mkIn=(arr,el)=>{$(el).innerHTML=arr.map(([k,l])=>`<div><label for="n-${k}">${l}</label><input type="number" id="n-${k}" step="${k==="months"?1:1000}" min="0" value="${V[k]}"></div>`).join("");arr.forEach(([k])=>$("n-"+k).addEventListener("input",e=>{V[k]=+e.target.value||0;save();draw()}))};
+mkIn(IN,"inputs");mkIn(IN2,"inputs2");
+function draw(){
+ const sen=Math.max(V.pay-V.rein,0),br=V.rein+V.buf+V.fee,tot=sen+br,cush=V.val-tot,be=tot/0.94;
+ const segs=[["Wintrust + Huntington",sen,"#10223a"],["Bridge",br,"#ff7a1a"],["Cushion",Math.max(cush,0),"#2a8fd0"]];
+ const base=Math.max(V.val,tot,1);
+ $("bar").innerHTML=segs.map(([n,v,c])=>`<div style="width:${v/base*100}%;background:${c}">${v/base>.13?k$(v):""}</div>`).join("");
+ $("legend").innerHTML=segs.map(([n,v,c])=>`<span><i class="sw" style="background:${c}"></i>${n} ${usd(v)}</span>`).join("");
+ $("big").innerHTML=`<div><strong>${usd(be)}</strong><small>Lowest sale price that still repays the investor in full, after 6% selling costs</small></div><div><strong>${Math.round(tot/Math.max(V.val,1)*100)}% · ${Math.round(tot/990000*100)}%</strong><small>All liens as a share of the as-is value entered, and of CV3's $990K</small></div><div><strong>${usd(br)}</strong><small>Bridge: reinstatement, payment buffer and fee</small></div>`;
+ const t=pick("type"),top=t&&t.k==="top",rt=t&&t.k==="rt";
+ const points=V.loan*0.04,fees=points+V.other;
+ const rows=[["Payoffs: Wintrust + Huntington",sen,"#10223a"],["Payoff: bridge investor",br,"#ff7a1a"],["Points (1.5% + 2.5%) and costs",fees,"#8fa3b8"],["Rehab holdback",top?0:V.rehab,"#4fb3e8"]];
+ const used=rows.reduce((s,r)=>s+r[1],0),cash=V.loan-used;
+ const mx=V.loan;
+ $("wf").innerHTML=`<div class="r"><span>CV3 loan</span><span class="t"><i style="width:100%;background:var(--ink)"></i></span><span class="v">${usd(V.loan)}</span></div>`+rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><span class="t"><i style="width:${Math.max(v,0)/mx*100}%;background:${c}"></i></span><span class="v">${usd(-v)}</span></div>`).join("")+`<div class="r tot"><span>${rt?"Cash to Prism Arc (capped if rate-and-term)":"Cash to Prism Arc"}</span><span class="t"><i style="width:${Math.max(cash,0)/mx*100}%;background:${rt?"var(--red)":"#2a8fd0"}"></i></span><span class="v">${rt?"≈ $0":usd(cash)}</span></div>`+(top?`<p class="note">Rehab assumed on top of the loan; check how fees are charged on it.</p>`:"");
+ const intr=V.loan*0.11625/12*V.months;
+ const prices=[1000000,1100000,1200000,1300000];
+ $("sale").innerHTML=`<thead><tr><th>Sale price</th><th>Net of 6%</th><th>CV3 + interest</th><th>Doug</th><th>Left over</th></tr></thead><tbody>`+prices.map(p=>{const net=p*0.94,left=net-V.loan-intr-15000;return `<tr><td>${usd(p)}</td><td>${usd(net)}</td><td>${usd(-(V.loan+intr))}</td><td>–$15,000</td><td><b>${usd(left)}</b></td></tr>`}).join("")+`</tbody>`;
+}
+function status(){
+ const lab=(id,map)=>{const o=pick(id);return o?[o.tone,map[o.k],isConf(id)]:["unk","Unknown",false]};
+ const rows=[
+  ["Loan amount",...lab("size",{cap:"$742,500 holds; set as 75% of $990K",needs:"May shrink when payoffs drop"})],
+  ["Cash at closing",...lab("type",{cash:"About $95–105K to Prism Arc for business use",top:"More than assumed: rehab funded on top",rt:"Little or none: rate-and-term cap"})],
+  ["CV3",...lab("conf",{yes:"Single condition, confirmed in writing",verbal:"Single condition, relayed by Chris; not yet in writing",no:"A maybe; backup lenders carry the plan"})],
+  ["Reinstatement",...lab("rein",{yes:"Available; about $60–70K (est.)",late:"At the servicers' discretion",no:"Blocked: bailout lender or sale"})],
+  ["Bridge form",...lab("lien",{yes:"Recorded lien, paid at closing through escrow",no:"Unrecorded, escrowed mortgage plus success fee"})]];
+ const z=pick("size"),l=pick("lien");
+ if(z&&z.k==="needs"&&l&&l.k==="no")rows.push(["Watch","bad","Needs-based loan plus unrecorded bridge: repayment comes from your cash",true]);
+ $("status").innerHTML=rows.map(([b,t,x,c])=>`<div class="st"><b><i class="dot t-${t}"></i>${b}</b><span>${esc(x)}</span>${c?"":"<em>working assumption</em>"}</div>`).join("");
+}
+function gates(){
+ const blocked=eff(all.find(g=>g.id==="rein"))==="no";
+ $("gates").innerHTML=G.map(p=>`<div class="phase"><h2>${p.ph}</h2><p>${p.pd}</p>${p.gates.map(g=>{
+  const o=pick(g.id),c=isConf(g.id),moot=blocked&&["conf","lien","proof","pay","size","type"].includes(g.id);
+  return `<div class="gate ${c?"done":o?"assumed":""} ${moot?"moot":""}"><h3>${g.q}</h3><p class="who">${g.who}${moot?" · on hold while reinstatement is blocked":""}</p><div class="opts">${g.o.map(x=>`<button class="opt ${!c&&g.lk===x.k?"lk":""}" data-g="${g.id}" data-k="${x.k}" aria-pressed="${S[g.id]===x.k}">${x.l}</button>`).join("")}</div>${o?`<div class="res ${o.tone==="ok"?"":o.tone}"><p>${c?"":"<b>Working assumption.</b> "}${o.r}</p>${o.n.length?`<ul>${o.n.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}</div>`:`<p class="ev">No working assumption yet.</p>`}${g.ev&&!c?`<p class="ev"><b>Basis</b><span class="conf">${g.cf}</span> ${g.ev}</p>`:""}</div>`}).join("")}</div>`).join("");
+}
+function side(){
+ const open=all.filter(g=>!S[g.id]),by={};
+ open.forEach(g=>(by[g.ask]=by[g.ask]||[]).push(g.askq));
+ $("asks").innerHTML=open.length?Object.entries(by).map(([w,qs])=>`<p class="grp">${esc(w)}</p><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`).join(""):`<p>Every gate is confirmed.</p>`;
+ const trig=new Set();all.forEach(g=>{const o=pick(g.id);if(o)o.a.forEach(a=>trig.add(a))});
+ const ids=[...new Set([...always,...trig])],grp={};
+ ids.forEach(i=>(grp[A[i].g]=grp[A[i].g]||[]).push(i));
+ $("assets").innerHTML=["Lender","Investor","Legal","Business"].filter(k=>grp[k]).map(k=>`<p class="grp">${k}</p><ul>${grp[k].map(i=>`<li>${A[i].t}<span class="tag ${always.includes(i)?"now":"if"}">${always.includes(i)?"build now":"triggered"}</span><small>${A[i].d}</small></li>`).join("")}</ul>`).join("");
+}
+function render(){status();gates();side();draw()}
+$("gates").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const g=b.dataset.g,k=b.dataset.k;if(S[g]===k)delete S[g];else S[g]=k;save();render()});
+$("reset").addEventListener("click",()=>{S={};save();render()});
+$("copy").addEventListener("click",async()=>{const open=all.filter(g=>!S[g.id]);const txt=open.map(g=>`[${g.ask}] ${g.askq}`).join("\n");try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied "+open.length+" questions."}catch(err){$("copied").textContent="Copy was blocked; select the list and copy it by hand."}});
+render();
+}
+</script>
+</body>
+</html>
