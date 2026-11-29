@@ -3,30 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aintree Decision Map</title>
+<meta name="robots" content="noindex, nofollow">
+<title>House and MCA Tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a decision tool for a high-stakes refinance, calm and exact
-   IDEA a lender's closing checklist crossed with a route map: each gate is a fact to establish; working assumptions hold the path until facts confirm it
-   PICTURE the equity stack after the loans are current, plus where CV3's $742,500 goes and what the spring sale leaves
-   COLOUR sky #4fb3e8 band, white ground, ink #10223a, orange #ff7a1a for action, red for blockers
+/* VOICE work, shared by two people across devices: plain, calm, exact
+   IDEA two linked worksheets (the house refinance and the MCAs) kept in one binder that syncs
+   PICTURE house: equity stack, closing waterfall, sale table. MCAs: escalation ladder and settlement meter
+   COLOUR sky #4fb3e8 bands, white ground, ink #10223a, orange #ff7a1a for action, red for danger
    TYPE Outfit 600 display + Inter text
-   LAYOUT laptop: sky band with status + equity stack; money band with closing waterfall and sale table; gates beside sticky asks/assets. phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--sky:light-dark(#4fb3e8,#1d5f86);--skyp:light-dark(#e6f4fc,#12273a);--org:#ff7a1a;--red:light-dark(#d93a2b,#ff6b5c);--mut:light-dark(#4c5f75,#9fb2c6);--line:light-dark(#d3dde7,#24384d);--card:light-dark(#ffffff,#102033)}
+   LAYOUT slim top bar (tabs, sync status); each tool keeps its own layout; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--sky:light-dark(#4fb3e8,#1d5f86);--skyp:light-dark(#e6f4fc,#12273a);--org:#ff7a1a;--red:light-dark(#d93a2b,#ff6b5c);--mut:light-dark(#4c5f75,#9fb2c6);--line:light-dark(#d3dde7,#24384d);--card:light-dark(#ffffff,#102033);--warnbg:light-dark(#fff1e6,#2e1d10);--badbg:light-dark(#fde9e7,#331513)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 h1{font-size:clamp(30px,4.4vw,44px);font-weight:600;text-wrap:balance}
-h2{font-size:24px;font-weight:600;margin-bottom:12px}
+h2{font-size:24px;font-weight:600;margin-bottom:10px}
 h3{font-size:18px;font-weight:600}
+.bar0{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:8px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar0 .nm{font-family:Outfit,sans-serif;font-weight:600;font-size:18px;margin-right:6px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:inherit;text-decoration:none;font-weight:600;padding:8px 14px;border-radius:20px;min-height:40px;display:inline-flex;align-items:center}
+.nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.sync{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pill{padding:3px 10px;border-radius:12px;background:rgba(255,255,255,.15);white-space:nowrap}
+.pill.err{background:var(--red);color:#fff}
+.sbtn{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.setp{background:var(--skyp);padding:16px max(5vw,16px);display:none}
+.setp.open{display:block}
+.setp .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;max-width:1240px;margin:0 auto}
+.setp p{max-width:1240px;margin:0 auto 10px}
 .band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .top{background:var(--sky);color:light-dark(#10223a,#f2f7fb)}
-.top .wrap,.money .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
-.lede{font-size:17px;margin:12px 0 18px;max-width:58ch}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lede{font-size:17px;margin:12px 0 18px;max-width:62ch}
 .status{display:grid;gap:8px}
 .st{background:light-dark(rgba(255,255,255,.84),rgba(8,20,34,.55));border-radius:10px;padding:10px 14px;display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
 .st b{font-family:Outfit,sans-serif;font-weight:600;min-width:7.5em}
@@ -42,12 +56,13 @@ h3{font-size:18px;font-weight:600}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:14px 0}
 .big div{border-top:2px solid var(--ink);padding-top:6px}
-.big strong{display:block;font-family:Outfit,sans-serif;font-size:clamp(24px,3vw,30px);font-weight:600;white-space:nowrap}
+.big strong{display:block;font-family:Outfit,sans-serif;font-size:clamp(22px,3vw,30px);font-weight:600;white-space:nowrap}
 .big small{font-size:13px;color:var(--mut)}
-.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+.inputs,.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
 label{font-size:13px;color:var(--mut);display:block}
-input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
-input:focus-visible,button:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+input[type=number],input[type=text],input[type=password],input[type=url]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--org);min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 .wf{display:grid;gap:6px;margin:12px 0}
 .wf .r{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -60,32 +75,33 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mut);font-size:13px}
 .scroll{overflow-x:auto}
-.main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-.phase{margin-bottom:34px}
-.phase>p{color:var(--mut);margin:-4px 0 14px}
-.gate{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--card)}
-.gate.done{border-left:5px solid var(--sky)}
+.main2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.phase,.sec{margin-bottom:30px}
+.phase>p,.sec>p{color:var(--mut);margin:-2px 0 12px}
+.gate,.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--card)}
+.gate.done,.q.done{border-left:5px solid var(--sky)}
 .gate.assumed{border-left:5px dashed var(--org)}
 .gate.moot{opacity:.5}
-.gate .who{font-size:13px;color:var(--mut);margin:4px 0 10px}
+.who,.help{font-size:13px;color:var(--mut);margin:4px 0 10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
 .opt:hover{border-color:var(--ink)}
 .opt.lk{border:2px dashed var(--org)}
 .opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
 .res{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--skyp)}
-.res.warn{background:light-dark(#fff1e6,#2e1d10)}
-.res.bad{background:light-dark(#fde9e7,#331513)}
-.res p{margin:0 0 6px}
+.res.warn{background:var(--warnbg)}.res.bad{background:var(--badbg)}
+.res p{margin:0 0 6px}.res p:last-child{margin:0}
 .res ul{margin:4px 0 0;padding-left:20px}
 .ev{font-size:14px;margin:10px 0 0;color:var(--mut)}
 .ev b{color:var(--ink)}
 .conf{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:6px;white-space:nowrap;background:var(--skyp);color:var(--ink)}
-aside{position:sticky;top:16px}
+aside{position:sticky;top:72px}
 .panel{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--card)}
-.panel ul{list-style:none;padding:0;margin:0}
-.panel li{padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.panel li:first-child{border-top:0}
+.panel ul,.panel ol{margin:0;padding:0 0 0 20px}
+.panel ul.plain{list-style:none;padding:0}
+.panel ul.plain li{padding:8px 0;border-top:1px solid var(--line)}
+.panel ul.plain li:first-child{border-top:0}
+.panel li{font-size:15px;margin-bottom:8px}
 .panel li small{display:block;color:var(--mut);font-size:13px}
 .grp{font-family:Outfit,sans-serif;font-weight:600;margin:12px 0 2px}
 .tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-left:6px;white-space:nowrap}
@@ -93,63 +109,172 @@ aside{position:sticky;top:16px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .btn{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
 .btn.pri{background:var(--ink);color:var(--bg)}
-@media(max-width:900px){.top .wrap,.main .wrap,.money .wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}}
-@media(max-width:600px){.wf .r{grid-template-columns:minmax(0,1fr) auto}.wf .t{display:none}table{font-size:13px}th,td{padding:6px 4px}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.tab{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab.add{border-style:dashed}
+.namebox{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+.namebox div{width:min(320px,100%)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.step{border-radius:10px;padding:10px;background:var(--skyp);border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:44px}
+.step b{display:block;font-family:Outfit,sans-serif;font-size:16px}
+.step small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:4px}
+.step[data-lv="2"]{background:light-dark(#fff6ee,#241a10)}.step[data-lv="3"]{background:var(--warnbg)}.step[data-lv="4"]{background:var(--badbg)}
+.step[aria-pressed=true]{border-color:var(--ink)}
+.here{font-size:12px;font-weight:600;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:10px;display:inline-block;margin-top:6px}
+.good{color:light-dark(#1f6f9f,#7cc6f0);font-weight:600}
+.risk{color:var(--red);font-weight:600}
+.meter{height:14px;border-radius:7px;background:var(--skyp);overflow:hidden;margin:6px 0;position:relative}
+.meter i{display:block;height:100%}
+.flow{display:grid;gap:10px}
+.flow div{border-left:4px solid var(--sky);padding:4px 0 4px 14px}
+.flow b{font-family:Outfit,sans-serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.box ul{margin:6px 0 0;padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:900px){.cols2,.main2{grid-template-columns:minmax(0,1fr)}aside{position:static}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wf .r{grid-template-columns:minmax(0,1fr) auto}.wf .t{display:none}table{font-size:13px}th,td{padding:6px 4px}.sync{margin-left:0}}
 @media(prefers-reduced-motion:no-preference){.bar div,.wf .t i{transition:width .35s ease}}
 </style>
 </head>
 <body>
-<section class="band top">
- <div class="wrap">
-  <div>
-   <h1>Aintree: the most probable path, and what would change it</h1>
-   <p class="lede">Each gate starts on our working assumption (dashed orange), based on the documents so far. Click an answer once it's confirmed; the plan, the open questions and the documents to build update with it.</p>
-   <div class="status" id="status"></div>
-  </div>
-  <div class="card" aria-label="Equity stack after reinstatement">
-   <h3>The bridge investor's protection once both loans are current</h3>
-   <div class="bar" id="bar"></div>
-   <div class="legend" id="legend"></div>
-   <div class="big" id="big"></div>
-   <div class="inputs" id="inputs"></div>
-   <p class="note">Payoffs: October quotes rolled forward to early December (Wintrust about $395K, Huntington about $111K). Reinstatement: estimated from those quotes; replace with the actual letters. Value: the appraiser's low as-is figure; CV3's 75% base LTV implies $990K.</p>
-  </div>
+<div class="bar0">
+ <span class="nm">House and MCA tools</span>
+ <nav class="nav"><a href="#house" id="nav-house">The house</a><a href="#mca" id="nav-mca">The MCAs</a></nav>
+ <div class="sync"><span class="pill" id="pill">Not connected</span><button class="sbtn" id="refresh">Refresh</button><button class="sbtn" id="settings">Settings</button></div>
+</div>
+<div class="setp" id="setp">
+ <p><b>Connect this device.</b> Enter the passcode you set in the Apps Script, and your name for the change log. The script address is filled in if it was pasted into the page; otherwise paste it here once.</p>
+ <div class="grid">
+  <div><label for="s-url">Script address (web app URL)</label><input type="url" id="s-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <div><label for="s-pass">Passcode</label><input type="password" id="s-pass" autocomplete="current-password"></div>
+  <div><label for="s-who">Your name</label><input type="text" id="s-who" autocomplete="name"></div>
  </div>
-</section>
-<section class="band money">
- <div class="wrap">
-  <div class="card">
-   <h3>Where CV3's $742,500 goes at closing</h3>
-   <div class="wf" id="wf"></div>
-   <div class="inputs" id="inputs2"></div>
-   <p class="note">Assumes cash-out is allowed and the $90K rehab money sits inside the $742,500 (Maureen's understanding). Fees: 1.5% lender plus 2.5% broker points, as in October, plus about $10K of other costs. Cash goes to Prism Arc and must be used for business purposes.</p>
-  </div>
-  <div class="card">
-   <h3>What the spring sale leaves</h3>
-   <div class="scroll"><table id="sale"></table></div>
-   <p class="note">After 6% selling costs, repaying CV3's $742,500, interest-only at 11.625% for the months entered, and Doug's $15,000. Before any rehab investor's return. Verified comps support about $1.09–1.3M after rehab; the most recent closed sale was $293 per sq ft.</p>
-  </div>
+ <p class="btns" style="margin-top:10px"><button class="btn pri" id="s-save">Connect</button><button class="btn" id="s-close">Close</button></p>
+ <p class="note" id="s-msg" aria-live="polite"></p>
+</div>
+
+<!-- HOUSE -->
+<div id="v-house">
+<section class="band top"><div class="wrap cols2">
+ <div>
+  <h1>The house: the most probable path, and what would change it</h1>
+  <p class="lede">Each gate starts on the working assumption (dashed orange). Click an answer once it's confirmed; the plan, the open questions and the documents to build update for both of you.</p>
+  <div class="status" id="status"></div>
  </div>
-</section>
-<section class="band main">
- <div class="wrap">
-  <div id="gates"></div>
-  <aside>
-   <div class="panel"><h2>Questions still open</h2><div id="asks"></div><div class="btns"><button class="btn pri" id="copy">Copy question list</button><button class="btn" id="reset">Reset answers</button></div><p class="note" id="copied" aria-live="polite"></p></div>
-   <div class="panel"><h2>Assets to build</h2><div id="assets"></div></div>
-  </aside>
+ <div class="card">
+  <h3>The bridge investor's protection once both loans are current</h3>
+  <div class="bar" id="hbar"></div><div class="legend" id="hlegend"></div><div class="big" id="hbig"></div>
+  <div class="inputs" id="inputs"></div>
+  <p class="note">Payoffs: October quotes rolled forward to early December. Reinstatement: estimated; replace with the letters. CV3's 75% base LTV implies a $990K value.</p>
  </div>
-</section>
+</div></section>
+<section class="band money"><div class="wrap cols2">
+ <div class="card"><h3>Where CV3's loan goes at closing</h3><div class="wf" id="wf"></div><div class="inputs" id="inputs2"></div>
+  <p class="note">Assumes cash-out is allowed and the rehab money sits inside the loan. Fees: 1.5% lender plus 2.5% broker points, plus other costs. Cash goes to Prism Arc and must be used for business purposes.</p></div>
+ <div class="card"><h3>What the spring sale leaves</h3><div class="scroll"><table id="sale"></table></div>
+  <p class="note">After 6% selling costs, repaying CV3, interest-only at 11.625% for the months entered, and Doug's $15,000. Before any rehab investor's return.</p></div>
+</div></section>
+<section class="band"><div class="wrap main2">
+ <div id="gates"></div>
+ <aside>
+  <div class="panel"><h2>Questions still open</h2><div id="asks"></div><div class="btns"><button class="btn pri" id="copy">Copy question list</button></div><p class="note" id="copied" aria-live="polite"></p></div>
+  <div class="panel"><h2>Assets to build</h2><div id="assets"></div></div>
+ </aside>
+</div></section>
+</div>
+
+<!-- MCA -->
+<div id="v-mca" hidden>
+<section class="band top"><div class="wrap">
+ <h1>Our MCAs, one funder at a time</h1>
+ <p class="lede">Sit down together with each funder's contract and recent bank statements. Answer for one funder, then add the next. Each answer explains what it means, and the plan builds itself.</p>
+ <div class="tabs" id="ftabs" role="tablist"></div>
+ <div class="namebox"><div><label for="fname">This funder's name</label><input id="fname" type="text" autocomplete="off"></div><button class="btn" id="fdel">Remove this funder</button></div>
+ <div class="card"><h3>Where is this funder on the escalation ladder? Tap the step you're on.</h3><div class="steps" id="steps"></div><p class="note" id="stagetext" style="font-size:15px;color:var(--ink)"></p></div>
+</div></section>
+<section class="band"><div class="wrap main2">
+ <div>
+  <div class="sec"><h2>What the contract says</h2><p>The answers are in the agreement and any guaranty attached to it. "Not sure" goes on the list for the attorney.</p><div id="qs"></div></div>
+  <div class="sec"><h2>The money</h2><p>Use the funder's latest balance statement. The settlement slider is a planning guess, not a quote.</p>
+   <div class="q"><div class="nums" id="nums"></div>
+    <label for="pct" style="margin-top:12px">Settlement as a share of the remaining balance: <b id="pctv"></b></label><input type="range" id="pct" min="40" max="100" step="5">
+    <p class="note">Settlement firms quote 40–70% for lump sums; they sell settlement services, so plan on 60–80%.</p></div>
+  </div>
+  <div class="sec"><h2>Bringing the funders into the refinance</h2><p>Your instinct is sound: a payoff from a closing is the strongest offer you can make them. It has to be sequenced carefully.</p>
+    <div class="flow">
+     <div><b>1. Counsel first.</b> An MCA-defense attorney reads every contract and makes every call. Funders treat a lawyer's proposal differently from a merchant's request.</div>
+     <div><b>2. Know the danger in telling them about the house.</b> If Maureen guaranteed a funder, a judgment against her could be recorded and attach to the house while she still owns it. That could cloud title and stop the CV3 closing. Tell a guaranteed funder about the refinance only once a standstill is signed.</div>
+     <div><b>3. Offer a standstill plus an escrow-backed settlement.</b> "We'll pay X% of the balance from a scheduled closing, wired from escrow within five days of funding. In return, reduce or pause the debits until then, declare no default, file no suit."</div>
+     <div><b>4. Put the payoff in writing at the closing.</b> A signed settlement, an escrow letter from the attorney, and the lender's commitment. To the funder, this looks like a payoff letter from a title company: money they can count on.</div>
+     <div><b>5. Close it out properly.</b> Releases of ACV and of every guarantor by name, filings removing their UCC liens, ACH debits stopped, any lawsuit dismissed, no confession of judgment filed.</div>
+    </div>
+    <div class="cols" style="margin-top:16px">
+     <div class="box"><h3>Why a funder might say yes</h3><ul><li>Cash in days, not a lawsuit that takes months.</li><li>Their price already assumed some merchants default; a 60–70% payoff can still be profitable on what they advanced.</li><li>A contract defense makes collecting uncertain.</li><li>Other funders in the stack are competing for the same dollars.</li></ul></div>
+     <div class="box"><h3>Why a funder might say no</h3><ul><li>You're current, so they expect to be paid in full anyway.</li><li>A guarantee from someone with property makes collecting look easy.</li><li>A strong contract and a fast confession of judgment make them confident.</li><li>Some funders simply don't negotiate until there's a default.</li></ul></div>
+    </div>
+ </div>
+ <aside>
+  <div class="panel"><h2>Across all funders</h2><div id="tot"></div></div>
+  <div class="panel"><h2>Plan for <span id="pname"></span></h2><ol id="plan"></ol></div>
+  <div class="panel"><h2>For the attorney</h2><ul id="atty"></ul><p class="note">Not legal advice: this sorts your facts so an attorney can act quickly.</p></div>
+ </aside>
+</div></section>
+</div>
+
 <script>
 {
+// Paste the Apps Script web app URL here before committing, so every device connects with just the passcode.
+const SCRIPT_URL = "";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const usd=n=>(n<0?"–$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const k$=n=>"$"+Math.round(n/1000)+"K";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Store: local copy, synced to the Sheet through the Apps Script ---------- */
+const cfg=LS.get("hm.cfg",{url:"",pass:"",who:""});
+const Store={data:LS.get("hm.data",{}),pend:{},timer:null,busy:false,last:null,listeners:[],
+ url(){return SCRIPT_URL||cfg.url},
+ ready(){return !!(this.url()&&cfg.pass)},
+ get(k,d){return k in this.data?this.data[k]:d},
+ set(k,v){if(v===null||v===undefined)delete this.data[k];else this.data[k]=v;this.pend[k]=v===undefined?null:v;LS.set("hm.data",this.data);this.queue()},
+ queue(){if(!Object.keys(this.pend).length)return;if(!this.ready()){pill("Saved on this device only");return}pill("Saving…");clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),700)},
+ async flush(){
+  if(this.busy||!this.ready())return;const keys=Object.keys(this.pend);if(!keys.length)return;
+  const items=keys.map(k=>({k,v:this.pend[k]}));this.pend={};this.busy=true;
+  try{const r=await fetch(this.url(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pass:cfg.pass,who:cfg.who,items})});
+   const j=await r.json();if(!j.ok)throw new Error(j.error||"error");this.merge(j.items);this.last=new Date();pill("Synced "+this.last.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}
+  catch(e){items.forEach(it=>{if(!(it.k in this.pend))this.pend[it.k]=it.v});pill(String(e.message).includes("passcode")?"Wrong passcode":"Offline: will retry",true);setTimeout(()=>this.flush(),15000)}
+  finally{this.busy=false;if(Object.keys(this.pend).length)this.queue()}
+ },
+ async pull(){
+  if(!this.ready()||this.busy)return;
+  try{const r=await fetch(this.url()+(this.url().includes("?")?"&":"?")+"pass="+encodeURIComponent(cfg.pass));const j=await r.json();
+   if(!j.ok)throw new Error(j.error||"error");this.merge(j.items);this.last=new Date();pill("Synced "+this.last.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));return true}
+  catch(e){pill(String(e.message).includes("passcode")?"Wrong passcode":"Offline: showing this device's copy",true);return false}
+ },
+ merge(items){const nd={};for(const k in items)nd[k]=items[k];for(const k in this.pend){if(this.pend[k]===null)delete nd[k];else nd[k]=this.pend[k]}
+  const changed=JSON.stringify(nd)!==JSON.stringify(this.data);this.data=nd;LS.set("hm.data",nd);if(changed)this.listeners.forEach(f=>f())}
+};
+function pill(t,err){const p=$("pill");p.textContent=t;p.classList.toggle("err",!!err)}
+
+/* ---------- Routing ---------- */
+function route(){const v=location.hash==="#mca"?"mca":"house";$("v-house").hidden=v!=="house";$("v-mca").hidden=v!=="mca";$("nav-house").setAttribute("aria-current",v==="house"?"page":"false");$("nav-mca").setAttribute("aria-current",v==="mca"?"page":"false");scrollTo(0,0)}
+addEventListener("hashchange",route);
+
+/* ================= HOUSE ================= */
 const A={
  cv3w:{t:"CV3's conditions, in writing",d:"Only remaining condition, same amount, rate and points, proof required, days to close.",g:"Lender"},
- stmt:{t:"Current estimated settlement statement, loan 2600012872",d:"Shows cash to borrower, where the $90K rehab sits, fees, and whether it's interest-only.",g:"Lender"},
+ stmt:{t:"Current estimated settlement statement, the CV3 loan",d:"Shows cash to borrower, where the $90K rehab sits, fees, and whether it's interest-only.",g:"Lender"},
  quotes:{t:"Fresh reinstatement quotes, both firms",d:"Good-through dates, payment instructions, legal fees itemized. Huntington's firm takes only mailed certified or cashier's checks.",g:"Lender"},
  cushion:{t:"Equity cushion one-pager",d:"Appraisal, CV3's 75% LTV figure, verified comps, written as-is offers, lien list.",g:"Investor"},
  tsA:{t:"Bridge term sheet, recorded version",d:"Amount, flat fee, maturity at the earliest of CV3 closing, any sale or 60 days, one paid extension.",g:"Investor"},
  tsB:{t:"Bridge term sheet, unrecorded version",d:"Mortgage held in escrow by the investor's attorney, higher fee, success fee at the spring sale.",g:"Investor"},
- note:{t:"Promissory note and mortgage",d:"Attorney-drafted; both owners sign; recorded with the DuPage County Recorder, or held in escrow.",g:"Legal"},
+ note:{t:"Promissory note and mortgage",d:"Attorney-drafted; both owners sign; recorded with the county recorder, or held in escrow.",g:"Legal"},
  guar:{t:"Maureen's personal guarantee",d:"Her credit carries none of the mortgage defaults.",g:"Legal"},
  rel:{t:"Payoff letter and pre-signed release",d:"Held by the closing agent so the lien clears when the wire lands.",g:"Legal"},
  esc:{t:"Escrow instructions",d:"Escrow agent receives the investor's funds, pays both firms, collects the payoff at closing.",g:"Legal"},
@@ -169,7 +294,7 @@ const A={
 };
 const G=[
 {ph:"Phase one: the CV3 loan",pd:"Whether CV3 is a firm path, and how much reaches you.",gates:[
- {id:"type",q:"Does cash reach Prism Arc at closing, and is the $90K rehab inside the $742,500?",who:"Chris; the portal labels it BridgeReno-Entity-RateTermRefi",ask:"Chris",askq:"For loan 2600012872 ($742,500 base): is cash to the borrower allowed, is the $90K rehab holdback inside the base, is it interest-only, and can you send a current estimated settlement statement?",lk:"cash",cf:"Moderate",ev:"Payoffs, fees and $90K of rehab leave about $95–105K inside $742,500, a gap a no-cash loan wouldn't leave. Maureen describes money set aside for business use, which matches the business-purpose certification private lenders require.",o:[
+ {id:"type",q:"Does cash reach Prism Arc at closing, and is the $90K rehab inside the $742,500?",who:"Chris; the portal labels it BridgeReno-Entity-RateTermRefi",ask:"Chris",askq:"For the CV3 loan ($742,500 base): is cash to the borrower allowed, is the $90K rehab holdback inside the base, is it interest-only, and can you send a current estimated settlement statement?",lk:"cash",cf:"Moderate",ev:"Payoffs, fees and $90K of rehab leave about $95–105K inside $742,500, a gap a no-cash loan wouldn't leave. Maureen describes money set aside for business use, which matches the business-purpose certification private lenders require.",o:[
   {k:"cash",l:"Cash allowed; $90K rehab inside",tone:"ok",r:"About $95–105K reaches Prism Arc after the bridge, payoffs, fees and rehab (see the closing panel). It must go to business uses: MCA settlements and ACV working capital.",n:[],a:["move"]},
   {k:"top",l:"Cash allowed; rehab on top",tone:"ok",r:"Better than assumed: cash rises by about the rehab amount. Confirm the total loan and that fees are charged only on what's drawn.",n:[],a:["move"]},
   {k:"rt",l:"Rate-and-term: cash capped",tone:"bad",r:"The loan stops the foreclosures and funds rehab but leaves little or no cash, so it doesn't save the business. Ask what cash-out would require, even at a lower amount, and re-weigh against an as-is sale.",n:["Ask whether cash-out means a lower LTV cap, such as 70%."],a:["offers"]}]},
@@ -227,71 +352,144 @@ const G=[
   {k:"no",l:"Not yet",tone:"warn",r:"Get two or three written offers this week and pick the date: if no refinance has closed by then, you sell.",n:[],a:["offers","exits"]}]}
 ]}];
 const always=["cv3w","stmt","quotes","cushion","exits","guar","esc"];
-let S={};try{S=JSON.parse(localStorage.getItem("aintreeMap2")||"{}")}catch(e){S={}}
-let V={val:775000,pay:507000,rein:65000,buf:8000,fee:4500,loan:742500,rehab:90000,other:10000,months:6};
-try{Object.assign(V,JSON.parse(localStorage.getItem("aintreeNums2")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("aintreeMap2",JSON.stringify(S));localStorage.setItem("aintreeNums2",JSON.stringify(V))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=id=>document.getElementById(id);
-const usd=n=>(n<0?"–$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
-const k$=n=>"$"+Math.round(n/1000)+"K";
 const all=G.flatMap(p=>p.gates);
-const eff=g=>S[g.id]||g.lk;
+const ans=id=>Store.get("h.a."+id,null);
+const eff=g=>ans(g.id)||g.lk;
 const pick=id=>{const g=all.find(x=>x.id===id);const k=g&&eff(g);return g&&g.o.find(o=>o.k===k)};
-const isConf=id=>!!S[id];
+const V=k=>num(Store.get("h.n."+k,0));
 const IN=[["val","As-is value"],["pay","Payoffs today, both loans"],["rein","Reinstatement, both"],["buf","Payment buffer"],["fee","Bridge fee"]];
 const IN2=[["loan","CV3 loan"],["rehab","Rehab inside the loan"],["other","Other closing costs"],["months","Months to spring sale"]];
-const mkIn=(arr,el)=>{$(el).innerHTML=arr.map(([k,l])=>`<div><label for="n-${k}">${l}</label><input type="number" id="n-${k}" step="${k==="months"?1:1000}" min="0" value="${V[k]}"></div>`).join("");arr.forEach(([k])=>$("n-"+k).addEventListener("input",e=>{V[k]=+e.target.value||0;save();draw()}))};
+function mkIn(arr,el){$(el).innerHTML=arr.map(([k,l])=>`<div><label for="n-${k}">${l}</label><input type="number" id="n-${k}" data-hn="${k}" step="${k==="months"?1:1000}" min="0"></div>`).join("")}
 mkIn(IN,"inputs");mkIn(IN2,"inputs2");
-function draw(){
- const sen=Math.max(V.pay-V.rein,0),br=V.rein+V.buf+V.fee,tot=sen+br,cush=V.val-tot,be=tot/0.94;
- const segs=[["Wintrust + Huntington",sen,"#10223a"],["Bridge",br,"#ff7a1a"],["Cushion",Math.max(cush,0),"#2a8fd0"]];
- const base=Math.max(V.val,tot,1);
- $("bar").innerHTML=segs.map(([n,v,c])=>`<div style="width:${v/base*100}%;background:${c}">${v/base>.13?k$(v):""}</div>`).join("");
- $("legend").innerHTML=segs.map(([n,v,c])=>`<span><i class="sw" style="background:${c}"></i>${n} ${usd(v)}</span>`).join("");
- $("big").innerHTML=`<div><strong>${usd(be)}</strong><small>Lowest sale price that still repays the investor in full, after 6% selling costs</small></div><div><strong>${Math.round(tot/Math.max(V.val,1)*100)}% · ${Math.round(tot/990000*100)}%</strong><small>All liens as a share of the as-is value entered, and of CV3's $990K</small></div><div><strong>${usd(br)}</strong><small>Bridge: reinstatement, payment buffer and fee</small></div>`;
- const t=pick("type"),top=t&&t.k==="top",rt=t&&t.k==="rt";
- const points=V.loan*0.04,fees=points+V.other;
- const rows=[["Payoffs: Wintrust + Huntington",sen,"#10223a"],["Payoff: bridge investor",br,"#ff7a1a"],["Points (1.5% + 2.5%) and costs",fees,"#8fa3b8"],["Rehab holdback",top?0:V.rehab,"#4fb3e8"]];
- const used=rows.reduce((s,r)=>s+r[1],0),cash=V.loan-used;
- const mx=V.loan;
- $("wf").innerHTML=`<div class="r"><span>CV3 loan</span><span class="t"><i style="width:100%;background:var(--ink)"></i></span><span class="v">${usd(V.loan)}</span></div>`+rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><span class="t"><i style="width:${Math.max(v,0)/mx*100}%;background:${c}"></i></span><span class="v">${usd(-v)}</span></div>`).join("")+`<div class="r tot"><span>${rt?"Cash to Prism Arc (capped if rate-and-term)":"Cash to Prism Arc"}</span><span class="t"><i style="width:${Math.max(cash,0)/mx*100}%;background:${rt?"var(--red)":"#2a8fd0"}"></i></span><span class="v">${rt?"≈ $0":usd(cash)}</span></div>`+(top?`<p class="note">Rehab assumed on top of the loan; check how fees are charged on it.</p>`:"");
- const intr=V.loan*0.11625/12*V.months;
- const prices=[1000000,1100000,1200000,1300000];
- $("sale").innerHTML=`<thead><tr><th>Sale price</th><th>Net of 6%</th><th>CV3 + interest</th><th>Doug</th><th>Left over</th></tr></thead><tbody>`+prices.map(p=>{const net=p*0.94,left=net-V.loan-intr-15000;return `<tr><td>${usd(p)}</td><td>${usd(net)}</td><td>${usd(-(V.loan+intr))}</td><td>–$15,000</td><td><b>${usd(left)}</b></td></tr>`}).join("")+`</tbody>`;
+function fillIns(){document.querySelectorAll("[data-hn]").forEach(i=>{if(document.activeElement!==i)i.value=V(i.dataset.hn)})}
+function hdraw(){
+ const val=V("val"),pay=V("pay"),rein=V("rein"),buf=V("buf"),fee=V("fee"),loan=V("loan"),rehab=V("rehab"),other=V("other"),months=V("months");
+ const sen=Math.max(pay-rein,0),br=rein+buf+fee,tot=sen+br,cush=val-tot,be=tot/0.94;
+ const segs=[["Wintrust + Huntington",sen,"#10223a"],["Bridge",br,"#ff7a1a"],["Cushion",Math.max(cush,0),"#2a8fd0"]];const base=Math.max(val,tot,1);
+ $("hbar").innerHTML=segs.map(([n,v,c])=>`<div style="width:${v/base*100}%;background:${c}">${v/base>.13?k$(v):""}</div>`).join("");
+ $("hlegend").innerHTML=segs.map(([n,v,c])=>`<span><i class="sw" style="background:${c}"></i>${n} ${usd(v)}</span>`).join("");
+ $("hbig").innerHTML=`<div><strong>${usd(be)}</strong><small>Lowest sale price that still repays the investor in full, after 6% selling costs</small></div><div><strong>${Math.round(tot/Math.max(val,1)*100)}% · ${Math.round(tot/990000*100)}%</strong><small>All liens as a share of the value entered, and of CV3's $990K</small></div><div><strong>${usd(br)}</strong><small>Bridge: reinstatement, payment buffer and fee</small></div>`;
+ const t=pick("type"),top=t&&t.k==="top",rt=t&&t.k==="rt";const fees=loan*0.04+other;
+ const rows=[["Payoffs: Wintrust + Huntington",sen,"#10223a"],["Payoff: bridge investor",br,"#ff7a1a"],["Points (1.5% + 2.5%) and costs",fees,"#8fa3b8"],["Rehab holdback",top?0:rehab,"#4fb3e8"]];
+ const cash=loan-rows.reduce((s,r)=>s+r[1],0),mx=Math.max(loan,1);
+ $("wf").innerHTML=`<div class="r"><span>CV3 loan</span><span class="t"><i style="width:100%;background:var(--ink)"></i></span><span class="v">${usd(loan)}</span></div>`+rows.map(([n,v,c])=>`<div class="r"><span>${n}</span><span class="t"><i style="width:${Math.max(v,0)/mx*100}%;background:${c}"></i></span><span class="v">${usd(-v)}</span></div>`).join("")+`<div class="r tot"><span>${rt?"Cash to Prism Arc (capped if rate-and-term)":"Cash to Prism Arc"}</span><span class="t"><i style="width:${Math.max(cash,0)/mx*100}%;background:${rt?"var(--red)":"#2a8fd0"}"></i></span><span class="v">${rt?"≈ $0":usd(cash)}</span></div>`;
+ const intr=loan*0.11625/12*months;
+ $("sale").innerHTML=`<thead><tr><th>Sale price</th><th>Net of 6%</th><th>CV3 + interest</th><th>Doug</th><th>Left over</th></tr></thead><tbody>`+[1000000,1100000,1200000,1300000].map(p=>{const net=p*0.94,left=net-loan-intr-15000;return `<tr><td>${usd(p)}</td><td>${usd(net)}</td><td>${usd(-(loan+intr))}</td><td>–$15,000</td><td><b>${usd(left)}</b></td></tr>`}).join("")+`</tbody>`;
 }
-function status(){
- const lab=(id,map)=>{const o=pick(id);return o?[o.tone,map[o.k],isConf(id)]:["unk","Unknown",false]};
+function hstatus(){
+ const lab=(id,map)=>{const o=pick(id);return o?[o.tone,map[o.k],!!ans(id)]:["unk","Unknown",false]};
  const rows=[
   ["Loan amount",...lab("size",{cap:"$742,500 holds; set as 75% of $990K",needs:"May shrink when payoffs drop"})],
   ["Cash at closing",...lab("type",{cash:"About $95–105K to Prism Arc for business use",top:"More than assumed: rehab funded on top",rt:"Little or none: rate-and-term cap"})],
   ["CV3",...lab("conf",{yes:"Single condition, confirmed in writing",verbal:"Single condition, relayed by Chris; not yet in writing",no:"A maybe; backup lenders carry the plan"})],
   ["Reinstatement",...lab("rein",{yes:"Available; about $60–70K (est.)",late:"At the servicers' discretion",no:"Blocked: bailout lender or sale"})],
   ["Bridge form",...lab("lien",{yes:"Recorded lien, paid at closing through escrow",no:"Unrecorded, escrowed mortgage plus success fee"})]];
- const z=pick("size"),l=pick("lien");
- if(z&&z.k==="needs"&&l&&l.k==="no")rows.push(["Watch","bad","Needs-based loan plus unrecorded bridge: repayment comes from your cash",true]);
+ const z=pick("size"),l=pick("lien");if(z&&z.k==="needs"&&l&&l.k==="no")rows.push(["Watch","bad","Needs-based loan plus unrecorded bridge: repayment comes from your cash",true]);
  $("status").innerHTML=rows.map(([b,t,x,c])=>`<div class="st"><b><i class="dot t-${t}"></i>${b}</b><span>${esc(x)}</span>${c?"":"<em>working assumption</em>"}</div>`).join("");
 }
-function gates(){
+function hgates(){
  const blocked=eff(all.find(g=>g.id==="rein"))==="no";
  $("gates").innerHTML=G.map(p=>`<div class="phase"><h2>${p.ph}</h2><p>${p.pd}</p>${p.gates.map(g=>{
-  const o=pick(g.id),c=isConf(g.id),moot=blocked&&["conf","lien","proof","pay","size","type"].includes(g.id);
-  return `<div class="gate ${c?"done":o?"assumed":""} ${moot?"moot":""}"><h3>${g.q}</h3><p class="who">${g.who}${moot?" · on hold while reinstatement is blocked":""}</p><div class="opts">${g.o.map(x=>`<button class="opt ${!c&&g.lk===x.k?"lk":""}" data-g="${g.id}" data-k="${x.k}" aria-pressed="${S[g.id]===x.k}">${x.l}</button>`).join("")}</div>${o?`<div class="res ${o.tone==="ok"?"":o.tone}"><p>${c?"":"<b>Working assumption.</b> "}${o.r}</p>${o.n.length?`<ul>${o.n.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}</div>`:`<p class="ev">No working assumption yet.</p>`}${g.ev&&!c?`<p class="ev"><b>Basis</b><span class="conf">${g.cf}</span> ${g.ev}</p>`:""}</div>`}).join("")}</div>`).join("");
+  const o=pick(g.id),c=!!ans(g.id),moot=blocked&&["conf","lien","proof","pay","size","type"].includes(g.id);
+  return `<div class="gate ${c?"done":o?"assumed":""} ${moot?"moot":""}"><h3>${g.q}</h3><p class="who">${g.who}${moot?" · on hold while reinstatement is blocked":""}</p><div class="opts">${g.o.map(x=>`<button class="opt ${!c&&g.lk===x.k?"lk":""}" data-g="${g.id}" data-k="${x.k}" aria-pressed="${ans(g.id)===x.k}">${x.l}</button>`).join("")}</div>${o?`<div class="res ${o.tone==="ok"?"":o.tone}"><p>${c?"":"<b>Working assumption.</b> "}${o.r}</p>${o.n.length?`<ul>${o.n.map(t=>`<li>${t}</li>`).join("")}</ul>`:""}</div>`:`<p class="ev">No working assumption yet.</p>`}${g.ev&&!c?`<p class="ev"><b>Basis</b><span class="conf">${g.cf}</span> ${g.ev}</p>`:""}</div>`}).join("")}</div>`).join("");
 }
-function side(){
- const open=all.filter(g=>!S[g.id]),by={};
- open.forEach(g=>(by[g.ask]=by[g.ask]||[]).push(g.askq));
- $("asks").innerHTML=open.length?Object.entries(by).map(([w,qs])=>`<p class="grp">${esc(w)}</p><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`).join(""):`<p>Every gate is confirmed.</p>`;
+function hside(){
+ const open=all.filter(g=>!ans(g.id)),by={};open.forEach(g=>(by[g.ask]=by[g.ask]||[]).push(g.askq));
+ $("asks").innerHTML=open.length?Object.entries(by).map(([w,qs])=>`<p class="grp">${esc(w)}</p><ul class="plain">${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`).join(""):`<p>Every gate is confirmed.</p>`;
  const trig=new Set();all.forEach(g=>{const o=pick(g.id);if(o)o.a.forEach(a=>trig.add(a))});
- const ids=[...new Set([...always,...trig])],grp={};
- ids.forEach(i=>(grp[A[i].g]=grp[A[i].g]||[]).push(i));
- $("assets").innerHTML=["Lender","Investor","Legal","Business"].filter(k=>grp[k]).map(k=>`<p class="grp">${k}</p><ul>${grp[k].map(i=>`<li>${A[i].t}<span class="tag ${always.includes(i)?"now":"if"}">${always.includes(i)?"build now":"triggered"}</span><small>${A[i].d}</small></li>`).join("")}</ul>`).join("");
+ const ids=[...new Set([...always,...trig])],grp={};ids.forEach(i=>(grp[A[i].g]=grp[A[i].g]||[]).push(i));
+ $("assets").innerHTML=["Lender","Investor","Legal","Business"].filter(k=>grp[k]).map(k=>`<p class="grp">${k}</p><ul class="plain">${grp[k].map(i=>`<li>${A[i].t}<span class="tag ${always.includes(i)?"now":"if"}">${always.includes(i)?"build now":"triggered"}</span><small>${A[i].d}</small></li>`).join("")}</ul>`).join("");
 }
-function render(){status();gates();side();draw()}
-$("gates").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const g=b.dataset.g,k=b.dataset.k;if(S[g]===k)delete S[g];else S[g]=k;save();render()});
-$("reset").addEventListener("click",()=>{S={};save();render()});
-$("copy").addEventListener("click",async()=>{const open=all.filter(g=>!S[g.id]);const txt=open.map(g=>`[${g.ask}] ${g.askq}`).join("\n");try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied "+open.length+" questions."}catch(err){$("copied").textContent="Copy was blocked; select the list and copy it by hand."}});
-render();
+function hrender(){hstatus();hgates();hside();fillIns();hdraw()}
+$("gates").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const k="h.a."+b.dataset.g;Store.set(k,Store.get(k,null)===b.dataset.k?null:b.dataset.k);hrender()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.hn){Store.set("h.n."+t.dataset.hn,num(t.value));hdraw()}});
+$("copy").addEventListener("click",async()=>{const open=all.filter(g=>!ans(g.id));const txt=open.map(g=>`[${g.ask}] ${g.askq}`).join("\n");try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied "+open.length+" questions."}catch(err){$("copied").textContent="Copy was blocked; select the list and copy it by hand."}});
+
+/* ================= MCA ================= */
+const STAGES=[
+ {n:"Current",d:"Every debit clearing",lv:0,t:"You have the most room right now: time to get counsel, request reconciliation and offer an escrow-backed settlement before anything escalates. The catch: funders give the smallest discounts to accounts that are paying."},
+ {n:"Behind",d:"Bounced or missed debits",lv:1,t:"Expect calls, fees and talk of default. This is the moment to have counsel ask for a forbearance tied to the pending closing. Don't promise what you can't deliver."},
+ {n:"Default declared",d:"Notice received",lv:2,t:"The contract's remedies are now live: the full balance may be called, plus default fees (courts have refused some of these). Counsel should contact them immediately, with the escrow-backed offer."},
+ {n:"Lawsuit or confession filed",d:"Court papers",lv:3,t:"Never let a deadline pass: a missed response becomes a default judgment. Counsel can raise contract defenses and still settle, often at this stage."},
+ {n:"Judgment or freeze",d:"Accounts frozen, customers notified",lv:4,t:"Most urgent. Bank accounts can be frozen and customers, including DVRS, told to pay the funder. A judgment against a guarantor can attach to property she owns. Counsel today, and check whether anything was recorded in the county."}];
+const Q=[
+ {id:"pg",q:"Did Maureen, or you, sign a personal guarantee?",h:"A guaranty makes the person liable if ACV doesn't pay. It's usually a separate page or a section titled 'Guaranty'.",o:{yes:["bad","Personal exposure. A judgment against Maureen could reach her accounts and attach to real estate she owns, including the house until it moves to Prism Arc. Settle this funder early, and make the release of the guarantor non-negotiable."],no:["ok","Exposure stops at ACV. Still serious for the business, but not for your personal assets."],ns:["warn","Find out first: this decides the order you settle in."]}},
+ {id:"coj",q:"Is there a confession of judgment?",h:"A clause or affidavit letting the funder get a court judgment without suing you first.",o:{yes:["warn","This funder can move fastest. New York has barred clerks from entering these against out-of-state businesses since 2019, unless the business has a place of business in New York. Other states differ. Counsel checks which law applies."],no:["ok","They'd have to sue first, which takes weeks to months. That gives you time."],ns:["warn","Look for 'confession', 'affidavit of judgment' or 'CPLR 3218'."]}},
+ {id:"rec",q:"Does the contract let payments drop if revenue drops (a 'reconciliation' clause)?",h:"Real MCAs buy a share of future revenue, so payments should fall when revenue falls. A fixed debit no matter what makes it look like a loan.",o:{yes:["ok","You may have a contractual right to ask for lower debits now, based on actual revenue. That's legitimate, cheap and in writing."],no:["ok","A fixed repayment with no adjustment looks like a loan. Courts have treated some MCAs as illegal high-interest loans. That's real leverage in a settlement."],ns:["warn","Look for 'reconciliation', 'specified percentage' or 'adjustment'."]}},
+ {id:"ask",q:"Have you ever asked them to reconcile, and been refused or ignored?",h:"Only relevant if the contract has a reconciliation clause.",o:{yes:["ok","Evidence the clause is fake in practice, which strengthens a loan-recharacterization argument. Keep every email."],no:["warn","Consider a written request now, through counsel. Either your debits drop, or a refusal becomes evidence."],ns:["warn","Search email for any request about lowering payments."]}},
+ {id:"ucc",q:"Have they filed a UCC lien on ACV?",h:"A public filing claiming ACV's receivables. A search with the Secretary of State shows it.",o:{yes:["warn","They can notify ACV's customers, including DVRS, to pay them directly. Any settlement must include a filing that removes the lien, or DVRS receivables financing stays blocked."],no:["ok","One less lever for them, and receivables financing stays possible."],ns:["warn","Order a UCC search."]}},
+ {id:"stack",q:"Did this funder advance money after another MCA was already in place?",h:"Funders 'stack' on top of each other. Later ones usually knew the risk.",o:{yes:["ok","Later-position funders usually take deeper discounts, and stacking can breach other funders' contracts. Counsel uses both."],no:["warn","As the first funder, they have the strongest position. Expect a smaller discount."],ns:["warn","Compare funding dates across contracts."]}}];
+const blank=n=>({name:"Funder "+n,a:{},stage:0,bal:0,deb:0,pct:70});
+const ids=()=>{const l=Store.get("m.list",null);return Array.isArray(l)&&l.length?l:["f1"]};
+const fget=id=>Object.assign(blank(1),Store.get("m.f."+id,{}));
+let cur=LS.get("hm.cur","f1");
+const curId=()=>ids().includes(cur)?cur:ids()[0];
+const fsave=(id,f)=>{if(!Store.get("m.list",null))Store.set("m.list",ids());Store.set("m.f."+id,f)};
+function mtabs(){const l=ids(),c=curId();
+ $("ftabs").innerHTML=l.map(id=>`<button class="tab" role="tab" aria-selected="${id===c}" data-f="${esc(id)}">${esc(fget(id).name||"Funder")}</button>`).join("")+`<button class="tab add" id="fadd">Add a funder</button>`;
+ if(document.activeElement!==$("fname"))$("fname").value=fget(c).name;$("fdel").hidden=l.length<2}
+function mladder(){const st=fget(curId()).stage;
+ $("steps").innerHTML=STAGES.map((s,i)=>`<button class="step" data-lv="${s.lv}" data-s="${i}" aria-pressed="${i===st}"><b>${s.n}</b><small>${s.d}</small>${i===st?'<span class="here">You are here</span>':""}</button>`).join("");
+ $("stagetext").textContent=STAGES[st].t}
+function mqs(){const a=fget(curId()).a;
+ $("qs").innerHTML=Q.map(q=>{const v=a[q.id],r=v&&q.o[v];return `<div class="q ${v?"done":""}"><h3>${q.q}</h3><p class="help">${q.h}</p><div class="opts">${[["yes","Yes"],["no","No"],["ns","Not sure"]].map(([k,l])=>`<button class="opt" data-q="${q.id}" data-k="${k}" aria-pressed="${v===k}">${l}</button>`).join("")}</div>${r?`<div class="res ${r[0]==="ok"?"":r[0]}"><p>${r[1]}</p></div>`:""}</div>`}).join("")}
+function mnums(){const f=fget(curId());
+ if(!$("n-bal"))$("nums").innerHTML=[["bal","Remaining balance"],["deb","Daily or weekly debit"],["cash","Cash expected at the CV3 closing (all funders)"]].map(([k,l])=>`<div><label for="n-${k}">${l}</label><input type="number" id="n-${k}" data-mn="${k}" min="0" step="500"></div>`).join("");
+ [["bal",f.bal],["deb",f.deb],["cash",num(Store.get("m.cash",0))]].forEach(([k,v])=>{const i=$("n-"+k);if(document.activeElement!==i)i.value=v});
+ if(document.activeElement!==$("pct"))$("pct").value=f.pct;$("pctv").textContent=f.pct+"%"}
+function mplan(){const f=fget(curId()),a=f.a,st=f.stage,P=[],T=[];$("pname").textContent=f.name||"this funder";
+ if(st>=4)P.push(["risk","Call counsel today.","Accounts or customer payments are being taken. Ask whether a judgment has been recorded anywhere, including the county where the house is."]);
+ if(st===3)P.push(["risk","Calendar the court deadline and get counsel to respond.","A missed deadline becomes a default judgment."]);
+ if(a.pg==="yes")P.push(["risk","Settle this funder early and protect Maureen.","Don't mention the house until a standstill is signed. Require a release of the guarantor by name."]);
+ if(a.coj==="yes")P.push(["risk","Treat this as a fast-moving funder.","Counsel checks whether its confession of judgment can be entered against ACV in its state."]);
+ if(st<=1)P.push(["good","Offer a standstill plus an escrow-backed settlement.","Reduce or pause debits until the CV3 closing; paid from escrow within days of funding."]);
+ if(st===2)P.push(["good","Counsel makes the escrow-backed offer now.","A declared default means they want certainty. Give them a signed path to it."]);
+ if(a.rec==="yes"&&a.ask!=="yes")P.push(["good","Request reconciliation in writing.","Lower debits now if revenue is down; a refusal becomes evidence."]);
+ if(a.rec==="no"||a.ask==="yes")P.push(["good","Have counsel weigh a loan-recharacterization argument.","A real usury argument can move the settlement number substantially."]);
+ if(a.ucc==="yes")P.push(["good","Require the UCC lien be removed in the settlement.","That reopens financing against the DVRS receivables."]);
+ if(a.stack==="yes")P.push(["good","Push for a deeper discount.","A later-position funder took on known risk."]);
+ P.push(["good","Get every term in the signed settlement.","Releases of ACV and guarantors, UCC removal, debits stopped, suits dismissed, no confession filed."]);
+ $("plan").innerHTML=P.map(([c,t,s])=>`<li><span class="${c}">${t}</span><small>${s}</small></li>`).join("");
+ Q.forEach(q=>{if(!a[q.id]||a[q.id]==="ns")T.push(q.q)});
+ T.push("Which state's law governs, and does ACV have any place of business in New York?");
+ if(a.pg!=="no")T.push("Can a guarantor judgment attach to the house before it moves to Prism Arc?");
+ T.push("Should Prism Arc lend the closing proceeds to ACV, or distribute them to Maureen to contribute?");
+ T.push("Would any forgiven amount count as taxable income?");
+ $("atty").innerHTML=T.map(t=>`<li>${esc(t)}</li>`).join("")}
+function mtot(){const fs=ids().map(fget),cash=num(Store.get("m.cash",0));
+ const set=fs.reduce((s,f)=>s+num(f.bal)*num(f.pct)/100,0),bal=fs.reduce((s,f)=>s+num(f.bal),0),deb=fs.reduce((s,f)=>s+num(f.deb),0),gap=cash-set;
+ const urgent=fs.filter(f=>f.stage>=3||f.a.pg==="yes"||f.a.coj==="yes").map(f=>f.name);
+ const w=Math.min(set/Math.max(cash,1),1.5)/1.5*100,cw=1/1.5*100;
+ $("tot").innerHTML=`<div class="big"><div><strong>${usd(bal)}</strong><small>Owed, ${fs.length} funder${fs.length>1?"s":""}</small></div><div><strong>${usd(set)}</strong><small>At your settlement guesses</small></div><div><strong class="${gap<0?"risk":""}">${usd(Math.abs(gap))}</strong><small>${gap<0?"Short of":"Left from"} ${usd(cash)} of closing cash</small></div></div>
+ <label>Settlements against closing cash</label><div class="meter"><i style="width:${w}%;background:${gap<0?"var(--red)":"var(--org)"}"></i><span style="position:absolute;left:${cw}%;top:0;bottom:0;width:2px;background:var(--ink)"></span></div>
+ <p class="note">The black tick marks the closing cash. Combined debits: ${usd(deb)} per period.${gap<0?" If cash falls short, settle the urgent funders in full and negotiate payment plans with the rest.":""}</p>
+ ${urgent.length?`<p><span class="risk">Settle first:</span> ${urgent.map(esc).join(", ")}</p>`:""}`}
+function mrender(){mtabs();mladder();mqs();mnums();mplan();mtot()}
+$("v-mca").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=curId(),f=fget(id);
+ if(t.id==="fadd"){const l=ids().slice();let n=l.length+1,nid="f"+Date.now().toString(36);l.push(nid);Store.set("m.list",l);Store.set("m.f."+nid,blank(n));cur=nid;LS.set("hm.cur",cur);mrender();return}
+ if(t.id==="fdel"){const l=ids().filter(x=>x!==id);if(l.length){Store.set("m.list",l);Store.set("m.f."+id,null);cur=l[0];LS.set("hm.cur",cur);mrender()}return}
+ if(t.dataset.f){cur=t.dataset.f;LS.set("hm.cur",cur);mrender();return}
+ if(t.dataset.s!==undefined){f.stage=+t.dataset.s;fsave(id,f);mrender();return}
+ if(t.dataset.q){if(f.a[t.dataset.q]===t.dataset.k)delete f.a[t.dataset.q];else f.a[t.dataset.q]=t.dataset.k;fsave(id,f);mrender()}});
+$("fname").addEventListener("input",e=>{const id=curId(),f=fget(id);f.name=e.target.value;fsave(id,f);const tb=document.querySelector('.tab[aria-selected="true"]');if(tb)tb.textContent=e.target.value||"Funder";$("pname").textContent=e.target.value||"this funder";mtot()});
+$("nums").addEventListener("input",e=>{const k=e.target.dataset.mn,v=num(e.target.value);if(k==="cash")Store.set("m.cash",v);else{const id=curId(),f=fget(id);f[k]=v;fsave(id,f)}mtot()});
+$("pct").addEventListener("input",e=>{const id=curId(),f=fget(id);f.pct=+e.target.value;fsave(id,f);$("pctv").textContent=f.pct+"%";mtot()});
+
+/* ---------- Settings and sync wiring ---------- */
+function openSet(msg){$("setp").classList.add("open");$("s-url").value=SCRIPT_URL||cfg.url;$("s-url").disabled=!!SCRIPT_URL;$("s-pass").value=cfg.pass;$("s-who").value=cfg.who;$("s-msg").textContent=msg||""}
+$("settings").addEventListener("click",()=>$("setp").classList.contains("open")?$("setp").classList.remove("open"):openSet());
+$("s-close").addEventListener("click",()=>$("setp").classList.remove("open"));
+$("s-save").addEventListener("click",async()=>{if(!SCRIPT_URL)cfg.url=$("s-url").value.trim();cfg.pass=$("s-pass").value;cfg.who=$("s-who").value.trim();LS.set("hm.cfg",cfg);
+ $("s-msg").textContent="Connecting…";const ok=await Store.pull();if(ok){$("s-msg").textContent="Connected.";setTimeout(()=>$("setp").classList.remove("open"),800);render();Store.queue()}else $("s-msg").textContent="Couldn't connect. Check the passcode and the script address."});
+$("refresh").addEventListener("click",()=>Store.ready()?Store.pull():openSet("Connect this device to share answers."));
+let deferred=false;
+function render(){hrender();mrender()}
+Store.listeners.push(()=>{const a=document.activeElement;if(a&&(a.tagName==="INPUT")&&a.closest("main,#v-house,#v-mca")){deferred=true;return}render()});
+document.addEventListener("focusout",()=>{if(deferred){deferred=false;setTimeout(render,50)}});
+setInterval(()=>{if(document.visibilityState==="visible"&&!Object.keys(Store.pend).length)Store.pull()},30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")Store.pull()});
+route();render();
+if(Store.ready())Store.pull();else{pill("Not connected");openSet("Connect this device to share answers with Maureen. Until then, answers stay on this device.")}
 }
 </script>
 </body>
